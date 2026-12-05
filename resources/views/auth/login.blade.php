@@ -20,7 +20,7 @@
                     <label for="email">Correo electrónico</label>
                     <div class="input">
                         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                        <input id="email" name="email" type="email" placeholder="nombre@empresa.com" value="{{ old('email') }}" autocomplete="email">
+                        <input id="email" name="email" type="email" placeholder="nombre@empresa.com" value="{{ old('email', 'admin@ejemplo.com') }}" autocomplete="email">
                     </div>
                     <small class="field__error" data-error="email">{{ $errors->first('email') }}</small>
                 </div>
@@ -32,7 +32,7 @@
                     </div>
                     <div class="input">
                         <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                        <input id="password" name="password" type="password" placeholder="••••••••••••" autocomplete="current-password">
+                        <input id="password" name="password" type="password" placeholder="••••••••••••" value="12345678" autocomplete="current-password">
                         <button type="button" class="input__toggle" id="togglePassword" aria-label="Mostrar contraseña">
                             <svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>

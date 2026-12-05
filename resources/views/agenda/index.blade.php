@@ -6,6 +6,7 @@
 @section('content')
 <div class="app" id="agenda"
      data-events='@json($events)'
+     data-calendars='@json($calendars)'
      data-tasks='@json($tasks)'
      data-notes='@json($notes)'>
 
@@ -13,7 +14,6 @@
     <aside class="sidebar">
         <div class="sidebar__top">
             <a class="brand" href="{{ route('agenda') }}">savia<span>/</span></a>
-            <button class="icon-btn" id="logoutBtn" aria-label="Cerrar sesión" title="Cerrar sesión">⎋</button>
         </div>
 
         <div class="user">
@@ -39,13 +39,8 @@
             </a>
         </nav>
 
-        <p class="sidebar__label">Mis calendarios <span>+</span></p>
-        <ul class="cals" id="calList">
-            <li><label><input type="checkbox" data-cal="profundo" checked><i></i>Trabajo Profundo</label></li>
-            <li><label><input type="checkbox" data-cal="compromisos" checked><i></i>Compromisos</label></li>
-            <li><label><input type="checkbox" data-cal="rutinas" checked><i></i>Rutinas y Hábitos</label></li>
-            <li><label><input type="checkbox" data-cal="admin" checked><i></i>Administración</label></li>
-        </ul>
+        <p class="sidebar__label">Mis calendarios <button type="button" class="add-cal" id="addCalBtn" title="Nuevo calendario" aria-label="Nuevo calendario">+</button></p>
+        <ul class="cals" id="calList"></ul>
 
         <div class="protect">
             <p class="eyebrow">Protege tu enfoque</p>
@@ -53,7 +48,10 @@
             <small id="protectHours">0 h reservadas esta semana</small>
         </div>
 
-        <button class="btn btn--primary btn--block" id="newBlockBtn">+ Nuevo Bloque</button>
+        <button type="button" class="btn btn--outline btn--block logout" id="logoutBtn">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Cerrar sesión
+        </button>
     </aside>
 
     {{-- Calendario --}}
@@ -178,16 +176,34 @@
                 <label>Fin<input type="time" name="end" value="10:00" required></label>
             </div>
             <label>Calendario
-                <select name="cal">
-                    <option value="profundo">Trabajo Profundo</option>
-                    <option value="compromisos">Compromisos</option>
-                    <option value="rutinas">Rutinas y Hábitos</option>
-                    <option value="admin">Administración</option>
-                </select>
+                <select name="calendar_id" id="eventCal"></select>
             </label>
+            <button type="button" class="link-btn" id="newCalInEvent">+ Nuevo calendario</button>
             <p class="field__error" id="eventError"></p>
             <div class="modal__actions">
                 <button type="button" class="btn btn--outline btn--sm" id="cancelEvent">Cancelar</button>
+                <button type="submit" class="btn btn--primary btn--sm">Guardar</button>
+            </div>
+        </form>
+    </div>
+
+    {{-- Modal calendario (crear / editar) --}}
+    <div class="modal" id="calModal" hidden>
+        <form class="modal__box" id="calForm" novalidate>
+            <h3 id="calModalTitle">Nuevo calendario</h3>
+            <label>Nombre
+                <input type="text" id="calName" maxlength="40" placeholder="Ej: Estudio, Gimnasio, Trabajo…" autocomplete="off">
+            </label>
+            <div class="modal__field">
+                <span>Color</span>
+                <div class="swatches" id="calColors"></div>
+                <input type="hidden" id="calColor">
+                <label class="modal__inline">Otro color <input type="color" id="calPicker" value="#7C8594"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="calFocus"> Cuenta como tiempo de foco</label>
+            <p class="field__error" id="calError"></p>
+            <div class="modal__actions">
+                <button type="button" class="btn btn--outline btn--sm" id="cancelCal">Cancelar</button>
                 <button type="submit" class="btn btn--primary btn--sm">Guardar</button>
             </div>
         </form>

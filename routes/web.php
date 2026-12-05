@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\TaskController;
@@ -18,6 +19,10 @@ Route::middleware('auth')->group(function () {
 
     // API usada por public/js/agenda.js
     Route::prefix('api')->group(function () {
+        Route::post('/calendars', [CalendarController::class, 'store']);
+        Route::patch('/calendars/{calendar}', [CalendarController::class, 'update']);
+        Route::delete('/calendars/{calendar}', [CalendarController::class, 'destroy']);
+
         Route::post('/events', [EventController::class, 'store']);
         Route::delete('/events/{event}', [EventController::class, 'destroy']);
 

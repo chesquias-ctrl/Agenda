@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use App\Models\DailyNote;
 use App\Models\Task;
@@ -14,11 +15,11 @@ class SaviaSeeder extends Seeder
     public function run(): void
     {
         $user = User::updateOrCreate(
-            ['email' => 'demo@savia.test'],
-            ['name' => 'Valentina García', 'password' => Hash::make('12345678')]
+            ['email' => 'admin@ejemplo.com'],
+            ['name' => 'Administrador', 'password' => Hash::make('12345678')]
         );
 
-        $monday = now()->startOfWeek(); // lunes de la semana actual
+        $monday = now('America/Lima')->startOfWeek(); // lunes de la semana actual
 
         // [día(0=lun), inicio, fin, título, calendario]
         $rows = [
@@ -45,14 +46,29 @@ class SaviaSeeder extends Seeder
         ];
 
         CalendarEvent::where('user_id', $user->id)->delete();
+        Calendar::where('user_id', $user->id)->delete();
+
+        // Calendarios de ejemplo (el usuario puede editarlos, borrarlos o crear los suyos)
+        $cals = [];
+        foreach ([
+            'profundo'    => ['Trabajo Profundo',  '#DEDEE6', true],
+            'compromisos' => ['Compromisos',       '#7C8594', false],
+            'rutinas'     => ['Rutinas y Hábitos', '#4D6C9B', false],
+            'admin'       => ['Administración',    '#C3C3C3', false],
+        ] as $key => [$name, $color, $focus]) {
+            $cals[$key] = Calendar::create([
+                'user_id' => $user->id, 'name' => $name, 'color' => $color, 'is_focus' => $focus,
+            ]);
+        }
+
         foreach ($rows as [$d, $start, $end, $title, $cal]) {
             CalendarEvent::create([
                 'user_id' => $user->id,
+                'calendar_id' => $cals[$cal]->id,
                 'date'    => $monday->copy()->addDays($d)->toDateString(),
                 'start'   => $start,
                 'end'     => $end,
                 'title'   => $title,
-                'cal'     => $cal,
             ]);
         }
 
@@ -68,7 +84,7 @@ class SaviaSeeder extends Seeder
         }
 
         DailyNote::updateOrCreate(
-            ['user_id' => $user->id, 'date' => today()->toDateString()],
+            ['user_id' => $user->id, 'date' => now('America/Lima')->toDateString()],
             ['body' => "# Hacer espacio para pensar\n\nNo todo lo urgente merece mi mejor hora del día.\n\nPRIORIDADES DE HOY\n• Aterrizar la estrategia de Q4\n• Compartir feedback con Ana\n• Dejar margen para las ideas\n\n> Una cosa a la vez. Bien hecha."]
         );
     }

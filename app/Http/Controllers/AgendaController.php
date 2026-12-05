@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Calendar;
 use App\Models\CalendarEvent;
 use App\Models\DailyNote;
 use App\Models\Task;
@@ -16,7 +17,11 @@ class AgendaController extends Controller
 
         $events = CalendarEvent::where('user_id', $userId)
             ->orderBy('date')->orderBy('start')
-            ->get(['id', 'title', 'date', 'start', 'end', 'cal']);
+            ->get(['id', 'title', 'date', 'start', 'end', 'calendar_id']);
+
+        $calendars = Calendar::where('user_id', $userId)
+            ->orderBy('id')
+            ->get(['id', 'name', 'color', 'is_focus']);
 
         $tasks = Task::where('user_id', $userId)
             ->orderBy('done')->orderByDesc('id')
@@ -29,6 +34,6 @@ class AgendaController extends Controller
 
         $defaultNote = self::DEFAULT_NOTE;
 
-        return view('agenda.index', compact('events', 'tasks', 'notes', 'defaultNote'));
+        return view('agenda.index', compact('events', 'calendars', 'tasks', 'notes', 'defaultNote'));
     }
 }

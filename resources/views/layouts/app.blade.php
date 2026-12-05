@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#061930">
     <title>@yield('title', 'Savia')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +13,7 @@
 </head>
 <body class="@yield('body-class')">
     @yield('content')
+    <script src="{{ asset('js/ui.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

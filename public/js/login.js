@@ -8,7 +8,9 @@
 
   const setError = (input, msg) => {
     const box = input.closest('.field');
-    box.querySelector('.input').classList.toggle('is-invalid', !!msg);
+    const el = box.querySelector('.input');
+    if (msg) { el.classList.remove('is-invalid'); void el.offsetWidth; }   // reinicia la animación
+    el.classList.toggle('is-invalid', !!msg);
     box.querySelector('.field__error').textContent = msg || '';
   };
 
