@@ -1,6 +1,4 @@
-/* ============ Savia · estilos (paleta azul marino) ============ */
 :root {
-    /* Paleta */
     --c1: #dedee6;
     --c2: #c3c3c3;
     --c3: #7c8594;
@@ -11,7 +9,6 @@
     --c8: #091c38;
     --c9: #061930;
 
-    /* Roles */
     --bg: var(--c9);
     --bg-2: var(--c8);
     --panel: var(--c7);
@@ -86,7 +83,6 @@ svg {
     color: var(--c1);
 }
 
-/* Scrollbars finas */
 * {
     scrollbar-width: thin;
     scrollbar-color: var(--c4) transparent;
@@ -103,7 +99,6 @@ svg {
     background: var(--c3);
 }
 
-/* ============ Animaciones ============ */
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -281,7 +276,6 @@ svg {
     }
 }
 
-/* ---------- Componentes comunes ---------- */
 .brand {
     font-family: var(--font-display);
     font-weight: 600;
@@ -440,7 +434,6 @@ svg {
     transform: translateY(-1px);
 }
 
-/* ---------- Login ---------- */
 .login {
     display: grid;
     grid-template-columns: 48% 52%;
@@ -585,7 +578,6 @@ svg {
     color: var(--c1);
 }
 
-/* Entrada escalonada del formulario */
 .login__form-side > .brand {
     animation: fadeDown 0.7s var(--ease) backwards;
 }
@@ -841,7 +833,6 @@ svg {
     color: var(--muted);
 }
 
-/* ---------- Agenda: layout ---------- */
 .page-agenda {
     overflow: hidden;
 }
@@ -1080,7 +1071,6 @@ svg {
     font-size: 9px;
 }
 
-/* ---------- Agenda: calendario ---------- */
 .main {
     display: flex;
     flex-direction: column;
@@ -1341,6 +1331,34 @@ svg {
     padding: 1px 6px;
     border-radius: 4px;
 }
+.month__cell.is-match {
+    background: var(--accent-soft);
+}
+.month__cell.is-match.is-out {
+    opacity: 0.75;
+}
+.month > .month__cell.is-found {
+    background: rgba(222, 222, 230, 0.16);
+    box-shadow: inset 0 0 0 2px var(--c1);
+    animation: foundPulse 1.2s var(--ease) 2;
+}
+.month__cell.is-found > span {
+    background: var(--c1);
+    color: var(--c9);
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+@keyframes foundPulse {
+    0%,
+    100% {
+        box-shadow: inset 0 0 0 2px var(--c1);
+    }
+    50% {
+        box-shadow:
+            inset 0 0 0 2px var(--c1),
+            0 0 0 6px rgba(222, 222, 230, 0.18);
+    }
+}
 .month__ev {
     --bar: var(--c3);
     margin-top: 3px;
@@ -1363,7 +1381,6 @@ svg {
     color: var(--dim);
 }
 
-/* ---------- Agenda: panel derecho ---------- */
 .panel {
     background: var(--bg-2);
     border-left: 1px solid var(--line);
@@ -1546,7 +1563,6 @@ svg {
     color: var(--dim);
 }
 
-/* ---------- Modal ---------- */
 .modal {
     position: fixed;
     inset: 0;
@@ -1611,7 +1627,6 @@ svg {
     gap: 8px;
 }
 
-/* ---------- Vistas: Tareas y Notas ---------- */
 .empty {
     color: var(--dim);
     font-size: 11px;
@@ -1814,7 +1829,6 @@ svg {
     color: var(--text);
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
     .app {
         grid-template-columns: 200px 1fr;
@@ -1853,7 +1867,6 @@ svg {
     }
 }
 
-/* Respeta a quien prefiere menos movimiento */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -1863,7 +1876,6 @@ svg {
     }
 }
 
-/* ---------- Calendarios propios ---------- */
 .sidebar__label {
     align-items: center;
 }
@@ -2011,7 +2023,6 @@ svg {
     z-index: 60;
 }
 
-/* ---------- Cerrar sesión (abajo en la barra lateral) ---------- */
 .logout {
     color: var(--c2);
 }
@@ -2021,7 +2032,6 @@ svg {
     background: rgba(255, 155, 138, 0.08);
 }
 
-/* ---- Feriados y festividades del Perú ---- */
 .cals__hol {
     padding-bottom: 8px;
     margin-bottom: 2px;
@@ -2068,7 +2078,6 @@ svg {
     box-shadow: inset 2px 0 0 var(--c3);
 }
 
-/* ---- Detalle del día ---- */
 .week__head > div[data-date],
 .day,
 .month__cell {

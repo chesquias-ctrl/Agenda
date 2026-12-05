@@ -19,9 +19,8 @@ class SaviaSeeder extends Seeder
             ['name' => 'Administrador', 'password' => Hash::make('12345678')]
         );
 
-        $monday = now('America/Lima')->startOfWeek(); // lunes de la semana actual
+        $monday = now('America/Lima')->startOfWeek();
 
-        // [día(0=lun), inicio, fin, título, calendario]
         $rows = [
             [0,'08:00','08:30','Rutina de mañana','rutinas'],
             [0,'10:00','12:00','[FOCO] Estrategia Q4','profundo'],
@@ -48,7 +47,6 @@ class SaviaSeeder extends Seeder
         CalendarEvent::where('user_id', $user->id)->delete();
         Calendar::where('user_id', $user->id)->delete();
 
-        // Calendarios de ejemplo (el usuario puede editarlos, borrarlos o crear los suyos)
         $cals = [];
         foreach ([
             'profundo'    => ['Trabajo Profundo',  '#DEDEE6', true],

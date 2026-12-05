@@ -16,8 +16,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name', 40);
-            $table->string('color', 7)->default('#7C8594');   // #RRGGBB
-            $table->boolean('is_focus')->default(false);      // ¿cuenta como tiempo de foco?
+            $table->string('color', 7)->default('#7C8594');
+            $table->boolean('is_focus')->default(false);
             $table->timestamps();
         });
     }

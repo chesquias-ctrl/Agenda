@@ -10,7 +10,6 @@
     data-tasks='@json($tasks)'
     data-notes='@json($notes)'>
 
-    {{-- Barra lateral --}}
     <aside class="sidebar">
         <div class="sidebar__top">
             <a class="brand" href="{{ route('agenda') }}">savia<span>/</span></a>
@@ -70,7 +69,6 @@
         </button>
     </aside>
 
-    {{-- Calendario --}}
     <main class="main" id="view-agenda">
         <header class="main__head">
             <div>
@@ -98,7 +96,6 @@
         </footer>
     </main>
 
-    {{-- Vista: Tareas --}}
     <main class="main" id="view-tareas" hidden>
         <header class="main__head">
             <div>
@@ -125,7 +122,6 @@
         <ul class="tasks tasks--full" id="tasksFull"></ul>
     </main>
 
-    {{-- Vista: Notas --}}
     <main class="main" id="view-notas" hidden>
         <header class="main__head">
             <div>
@@ -152,7 +148,6 @@
         </div>
     </main>
 
-    {{-- Panel derecho --}}
     <aside class="panel">
         <header class="panel__head">
             <small id="todayLabel">HOY</small>
@@ -181,7 +176,6 @@
         <p class="panel__foot">Tu espacio es solo tuyo.</p>
     </aside>
 
-    {{-- Modal nuevo bloque --}}
     <div class="modal" id="eventModal" hidden>
         <form class="modal__box" id="eventForm">
             <h3>Nuevo bloque</h3>
@@ -203,7 +197,6 @@
         </form>
     </div>
 
-    {{-- Modal calendario (crear / editar) --}}
     <div class="modal" id="calModal" hidden>
         <form class="modal__box" id="calForm" novalidate>
             <h3 id="calModalTitle">Nuevo calendario</h3>

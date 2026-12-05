@@ -15,7 +15,6 @@ class EventController extends Controller
             'date'        => ['required', 'date_format:Y-m-d'],
             'start'       => ['required', 'date_format:H:i'],
             'end'         => ['required', 'date_format:H:i', 'after:start'],
-            // el calendario debe existir y ser del usuario
             'calendar_id' => ['required', Rule::exists('calendars', 'id')->where('user_id', $request->user()->id)],
         ], [
             'calendar_id.required' => 'Elige o crea un calendario.',

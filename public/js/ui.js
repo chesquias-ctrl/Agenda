@@ -1,5 +1,3 @@
-// ============ Savia · efectos de interfaz ============
-// Efecto "ripple" (onda) al pulsar cualquier botón .btn
 document.addEventListener("click", (e) => {
     const btn = e.target.closest(".btn");
     if (!btn) return;

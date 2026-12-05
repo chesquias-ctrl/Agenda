@@ -17,7 +17,6 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda');
 
-    // API usada por public/js/agenda.js
     Route::prefix('api')->group(function () {
         Route::post('/calendars', [CalendarController::class, 'store']);
         Route::patch('/calendars/{calendar}', [CalendarController::class, 'update']);

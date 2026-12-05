@@ -1,4 +1,3 @@
-// ============ Savia · login ============
 (() => {
   const form = document.getElementById('loginForm');
   const email = document.getElementById('email');
@@ -9,19 +8,17 @@
   const setError = (input, msg) => {
     const box = input.closest('.field');
     const el = box.querySelector('.input');
-    if (msg) { el.classList.remove('is-invalid'); void el.offsetWidth; }   // reinicia la animación
+    if (msg) { el.classList.remove('is-invalid'); void el.offsetWidth; }
     el.classList.toggle('is-invalid', !!msg);
     box.querySelector('.field__error').textContent = msg || '';
   };
 
-  // Mostrar / ocultar contraseña
   toggle.addEventListener('click', () => {
     const show = password.type === 'password';
     password.type = show ? 'text' : 'password';
     toggle.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
   });
 
-  // Validación en cliente
   const validate = () => {
     let ok = true;
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -42,7 +39,6 @@
     btn.querySelector('span').textContent = 'Entrando…';
   });
 
-  // Animación de los números de la derecha
   document.querySelectorAll('[data-count]').forEach(el => {
     const target = parseFloat(el.dataset.count);
     const suffix = el.dataset.suffix || '';

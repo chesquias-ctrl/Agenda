@@ -27,7 +27,6 @@ class AgendaController extends Controller
             ->orderBy('done')->orderByDesc('id')
             ->get(['id', 'title', 'meta', 'done']);
 
-        // { 'YYYY-MM-DD': 'texto de la nota' }  (el navegador decide cuál es "hoy")
         $notes = DailyNote::where('user_id', $userId)->get()
             ->mapWithKeys(fn ($n) => [substr((string) $n->date, 0, 10) => (string) $n->body])
             ->all();

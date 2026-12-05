@@ -16,10 +16,9 @@ return new class extends Migration
         }
 
         if (! Schema::hasColumn('calendar_events', 'cal')) {
-            return;   // ya convertido
+            return;
         }
 
-        // Los antiguos tipos fijos ("cal") pasan a ser calendarios propios de cada usuario
         $defaults = [
             'profundo'    => ['Trabajo Profundo',   '#DEDEE6', true],
             'compromisos' => ['Compromisos',        '#7C8594', false],
