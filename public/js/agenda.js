@@ -1,6 +1,5 @@
 // ============ Savia · agenda ============
 (() => {
-  const HOUR_START = 0, HOUR_END = 24, HOUR_H = 48;   // el día completo, 00:00 – 24:00
   const DOW = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
   const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
@@ -37,9 +36,9 @@
   let activeCals = new Set(storedCals || calendars.map(c => String(c.id)));   // calendarios visibles
   const saveActiveCals = () => store.set('savia.cals2', [...activeCals]);
   const calById = (id) => calendars.find(c => String(c.id) === String(id));
-  let view = 'week';
   let cursor = new Date();
   let query = '';
+  let showHol = store.get('savia.holidays', true);   // feriados y festividades del Perú (visibles por defecto)
 
   // ---------- API (Laravel) ----------
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
@@ -73,93 +72,59 @@
   const visible = () => events.filter(e =>
     activeCals.has(String(e.calendar_id)) && (!query || e.title.toLowerCase().includes(query)));
 
+  // ---------- Feriados y festividades del Perú ----------
+  // Feriados nacionales de descanso obligatorio. Para cambiar la lista, edita estos dos arreglos: [mes, día, nombre]
+  const PE_FERIADOS = [
+    [1, 1, 'Año Nuevo'], [5, 1, 'Día del Trabajo'],
+    [6, 7, 'Batalla de Arica y Día de la Bandera'], [6, 29, 'San Pedro y San Pablo'],
+    [7, 23, 'Día de la Fuerza Aérea del Perú'], [7, 28, 'Fiestas Patrias'], [7, 29, 'Fiestas Patrias'],
+    [8, 6, 'Batalla de Junín'], [8, 30, 'Santa Rosa de Lima'], [10, 8, 'Combate de Angamos'],
+    [11, 1, 'Todos los Santos'], [12, 8, 'Inmaculada Concepción'], [12, 9, 'Batalla de Ayacucho'], [12, 25, 'Navidad']
+  ];
+  // Fechas que se celebran pero no son feriado
+  const PE_FESTIVIDADES = [
+    [1, 18, 'Aniversario de Lima'], [2, 14, 'Día de San Valentín'], [3, 8, 'Día de la Mujer'],
+    [6, 24, 'Día del Campesino'], [7, 6, 'Día del Maestro'], [10, 31, 'Día de la Canción Criolla'],
+    [12, 24, 'Nochebuena'], [12, 31, 'Fin de año']
+  ];
+  const nthSunday = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((7 - d.getDay()) % 7) + (n - 1) * 7); return d; };
+  const easterSunday = (y) => {   // domingo de Pascua (calendario gregoriano)
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mo - 1, da);
+  };
+  const holCache = {};
+  function holidaysOfYear(y) {
+    if (holCache[y]) return holCache[y];
+    const map = {};
+    const add = (d, name, kind) => { const k = iso(d); (map[k] = map[k] || []).push({ name, kind }); };
+    PE_FERIADOS.forEach(([m, d, name]) => add(new Date(y, m - 1, d), name, 'feriado'));
+    PE_FESTIVIDADES.forEach(([m, d, name]) => add(new Date(y, m - 1, d), name, 'fest'));
+    const easter = easterSunday(y);
+    add(addDays(easter, -3), 'Jueves Santo', 'feriado');
+    add(addDays(easter, -2), 'Viernes Santo', 'feriado');
+    add(addDays(easter, -7), 'Domingo de Ramos', 'fest');
+    add(easter, 'Domingo de Resurrección', 'fest');
+    add(nthSunday(y, 4, 2), 'Día de la Madre', 'fest');
+    add(nthSunday(y, 5, 3), 'Día del Padre', 'fest');
+    Object.values(map).forEach(l => l.sort((a, b) => (a.kind === 'feriado' ? 0 : 1) - (b.kind === 'feriado' ? 0 : 1)));
+    return (holCache[y] = map);
+  }
+  const holidaysOn = (di) => {
+    if (!showHol) return [];
+    const list = holidaysOfYear(Number(di.slice(0, 4)))[di] || [];
+    return query ? list.filter(h => h.name.toLowerCase().includes(query)) : list;
+  };
+  const isFeriado = (di) => holidaysOn(di).some(h => h.kind === 'feriado');
+
   // ---------- Calendario ----------
   const calendar = $('calendar');
 
   let autoScroll = true;      // al abrir/navegar, llevar la vista a la zona con actividad
   let scrollToMin = null;     // minuto concreto al que desplazarse (p. ej. el bloque recién creado)
   let newEventId = null;      // id del bloque recién creado (para animarlo solo a él)
-
-  // Reparte en columnas los bloques que se solapan para que todos se vean
-  function layoutDay(list) {
-    const items = list
-      .map(e => ({ e, s: toMin(e.start), f: toMin(e.end), col: 0, n: 1 }))
-      .sort((a, b) => a.s - b.s || b.f - a.f);
-    let cluster = [], clusterEnd = -1, colEnds = [];
-    const flush = () => {
-      const n = Math.max(...cluster.map(i => i.col)) + 1;
-      cluster.forEach(i => { i.n = n; });
-      cluster = []; colEnds = []; clusterEnd = -1;
-    };
-    items.forEach(it => {
-      if (cluster.length && it.s >= clusterEnd) flush();
-      let c = colEnds.findIndex(end => end <= it.s);
-      if (c === -1) { c = colEnds.length; colEnds.push(it.f); } else colEnds[c] = it.f;
-      it.col = c; cluster.push(it); clusterEnd = Math.max(clusterEnd, it.f);
-    });
-    if (cluster.length) flush();
-    return items;
-  }
-
-  function renderWeek() {
-    const prevScroll = calendar.scrollTop;
-    const animate = autoScroll && newEventId === null;   // animar todo solo al abrir/navegar
-    let evIdx = 0;
-    const monday = mondayOf(cursor);
-    const todayIso = iso(new Date());
-    const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-    const list = visible();
-
-    let html = '<div class="week"><div class="week__head"><div></div>';
-    days.forEach((d, i) => {
-      html += `<div class="${iso(d) === todayIso ? 'is-today' : ''}">${DOW[i]} <b>${pad(d.getDate())}</b></div>`;
-    });
-    html += '</div><div class="times">';
-    for (let h = HOUR_START; h < HOUR_END; h++) html += `<div>${pad(h)}:00</div>`;
-    html += '</div>';
-
-    days.forEach(d => {
-      const di = iso(d);
-      html += `<div class="day ${di === todayIso ? 'is-today' : ''}" data-date="${di}" style="height:${(HOUR_END - HOUR_START) * HOUR_H}px">`;
-      layoutDay(list.filter(e => e.date === di)).forEach(({ e, col, n }) => {
-        const top = (toMin(e.start) - HOUR_START * 60) / 60 * HOUR_H;
-        const h = Math.max((toMin(e.end) - toMin(e.start)) / 60 * HOUR_H - 2, 18);
-        const pos = `left:calc(4px + ${col} * (100% - 8px) / ${n});width:calc((100% - 8px) / ${n} - 2px);right:auto;`;
-        const isNew = String(e.id) === String(newEventId) ? ' ev--new' : '';
-        const cal = calById(e.calendar_id);
-        html += `<div class="ev${isNew}" data-id="${e.id}" style="--bar:${cal ? cal.color : '#7C8594'};--i:${evIdx++};top:${top}px;height:${h}px;${pos}" title="${cal ? esc(cal.name) + ' · ' : ''}Clic para eliminar">
-                   <small>${e.start} - ${e.end}</small>${esc(e.title)}</div>`;
-      });
-      html += '</div>';
-    });
-    html += '</div>';
-    calendar.innerHTML = html;
-    calendar.classList.toggle('animate-events', animate);
-    placeNowLine();
-
-    // Posición del scroll: respetar la actual, salvo al abrir o navegar
-    if (autoScroll) {
-      let target = scrollToMin;
-      if (target === null) {
-        const weekIso = days.map(iso);
-        if (weekIso.includes(todayIso)) {
-          const n = new Date(); target = n.getHours() * 60 + n.getMinutes() - 60;
-        } else {
-          const starts = list.filter(e => weekIso.includes(e.date)).map(e => toMin(e.start));
-          target = starts.length ? Math.min(...starts) - 30 : 7 * 60;
-        }
-      }
-      calendar.scrollTop = Math.max(0, target) / 60 * HOUR_H;
-      autoScroll = false; scrollToMin = null;
-    } else {
-      calendar.scrollTop = prevScroll;
-    }
-    newEventId = null;
-
-    const end = addDays(monday, 6);
-    $('rangeTitle').textContent = `${MONTHS[cursor.getMonth()]} ${cursor.getFullYear()}`;
-    $('weekMeta').textContent = `${monday.getDate()}-${end.getDate()} ${MONTHS[end.getMonth()].slice(0, 3).toLowerCase()}., ${end.getFullYear()} · Semana ${isoWeek(monday)}`;
-  }
 
   function renderMonth() {
     calendar.classList.toggle('animate-events', autoScroll);
@@ -173,6 +138,7 @@
       const d = addDays(start, i), di = iso(d);
       const evs = list.filter(e => e.date === di).sort((a, b) => a.start.localeCompare(b.start));
       html += `<div class="month__cell ${d.getMonth() !== m ? 'is-out' : ''} ${di === todayIso ? 'is-today' : ''}" data-date="${di}"><span>${d.getDate()}</span>`;
+      holidaysOn(di).forEach(h => { html += `<div class="month__hol${h.kind === 'fest' ? ' month__hol--fest' : ''}" title="${esc(h.name)}">${esc(h.name)}</div>`; });
       evs.slice(0, 3).forEach(e => { const c = calById(e.calendar_id); html += `<div class="month__ev" style="--bar:${c ? c.color : '#7C8594'}">${esc(e.title)}</div>`; });
       if (evs.length > 3) html += `<div class="month__ev">+${evs.length - 3} más</div>`;
       html += '</div>';
@@ -182,50 +148,30 @@
     $('weekMeta').textContent = `${MONTHS[m]} ${y}`;
   }
 
-  function placeNowLine() {
-    calendar.querySelectorAll('.nowline').forEach(n => n.remove());
-    const col = calendar.querySelector('.day.is-today');
-    if (!col) return;
-    const now = new Date();
-    const mins = now.getHours() * 60 + now.getMinutes() - HOUR_START * 60;
-    if (mins < 0 || mins > (HOUR_END - HOUR_START) * 60) return;
-    const line = document.createElement('div');
-    line.className = 'nowline';
-    line.style.top = (mins / 60 * HOUR_H) + 'px';
-    col.appendChild(line);
-  }
-
   function updateFocusStats() {
-    const monday = mondayOf(cursor), from = iso(monday), to = iso(addDays(monday, 6));
+    const y = cursor.getFullYear(), m = cursor.getMonth();
+    const from = iso(new Date(y, m, 1)), to = iso(new Date(y, m + 1, 0));
     const hrs = events
       .filter(e => { const c = calById(e.calendar_id); return c && c.is_focus && e.date >= from && e.date <= to; })
       .reduce((s, e) => s + (toMin(e.end) - toMin(e.start)) / 60, 0);
     $('focusPill').textContent = `◉ ${fmtH(hrs)} h de foco`;
-    $('protectHours').textContent = `${fmtH(hrs)} h reservadas esta semana`;
+    $('protectHours').textContent = `${fmtH(hrs)} h reservadas este mes`;
   }
 
   function render() {
-    view === 'week' ? renderWeek() : renderMonth();
+    renderMonth();
     updateFocusStats();
   }
 
   // ---------- Navegación ----------
   const step = (dir) => {
     autoScroll = true;
-    if (view === 'week') cursor = addDays(cursor, 7 * dir);
-    else cursor = new Date(cursor.getFullYear(), cursor.getMonth() + dir, 1);
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth() + dir, 1);
     render();
   };
   $('prevBtn').onclick = () => step(-1);
   $('nextBtn').onclick = () => step(1);
   $('todayBtn').onclick = () => { cursor = new Date(); autoScroll = true; render(); };
-
-  $('viewSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    view = b.dataset.view; autoScroll = true;
-    $('viewSeg').querySelectorAll('button').forEach(x => x.classList.toggle('is-active', x === b));
-    render();
-  });
 
   // Búsqueda
   $('searchInput').addEventListener('input', (e) => {
@@ -236,21 +182,10 @@
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('searchInput').focus(); }
   });
 
-  // Eliminar evento / clic en celda del mes
+  // Clic en un día: ver todas sus actividades
   calendar.addEventListener('click', (e) => {
-    const ev = e.target.closest('.ev');
-    if (ev) {
-      const item = events.find(x => String(x.id) === ev.dataset.id);
-      if (item && confirm(`¿Eliminar "${item.title}"?`)) {
-        tracked(() => api('DELETE', `/api/events/${item.id}`)).then(() => {
-          ev.classList.add('is-leaving');                       // se desvanece antes de desaparecer
-          setTimeout(() => { events = events.filter(x => x.id !== item.id); render(); }, 220);
-        }).catch(() => {});
-      }
-      return;
-    }
     const cell = e.target.closest('.month__cell');
-    if (cell) openModal(cell.dataset.date);
+    if (cell) openDay(cell.dataset.date);
   });
 
   // ---------- Mis calendarios (los crea el propio usuario) ----------
@@ -260,7 +195,14 @@
   let afterCalSave = null;     // qué hacer al terminar (p. ej. seleccionarlo en el modal de bloque)
 
   function renderCalList() {
-    $('calList').innerHTML = calendars.length
+    const holItem = `
+      <li class="cals__hol">
+        <label title="Feriados nacionales y fechas especiales del Perú">
+          <input type="checkbox" data-hol ${showHol ? 'checked' : ''}>
+          <i style="--cal:#F87171"></i><span>Feriados Perú</span>
+        </label>
+      </li>`;
+    $('calList').innerHTML = holItem + (calendars.length
       ? calendars.map(c => `
           <li data-id="${c.id}">
             <label>
@@ -272,7 +214,7 @@
               <button type="button" data-del title="Eliminar" aria-label="Eliminar calendario">✕</button>
             </span>
           </li>`).join('')
-      : '<li class="cals__empty">Aún no tienes calendarios. Pulsa + para crear el primero.</li>';
+      : '<li class="cals__empty">Aún no tienes calendarios. Pulsa + para crear el primero.</li>');
   }
 
   function renderEventCalSelect(selectedId) {
@@ -340,6 +282,9 @@
 
   // Mostrar/ocultar, editar y eliminar desde la barra lateral
   $('calList').addEventListener('change', (e) => {
+    if (e.target.dataset.hol !== undefined) {          // mostrar/ocultar feriados del Perú
+      showHol = e.target.checked; store.set('savia.holidays', showHol); render(); return;
+    }
     const id = e.target.dataset.cal; if (!id) return;
     e.target.checked ? activeCals.add(String(id)) : activeCals.delete(String(id));
     saveActiveCals(); render();
@@ -382,7 +327,9 @@
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!calModal.hidden) closeCalModal(); else closeModal();   // cierra primero el de encima
+    if (!calModal.hidden) closeCalModal();          // cierra primero el de encima
+    else if (!modal.hidden) closeModal();
+    else closeDay();
   });
 
   form.addEventListener('submit', async (e) => {
@@ -401,6 +348,71 @@
       closeModal(); render();
       if (location.hash !== '#agenda') location.hash = 'agenda';
     } catch { /* el aviso ya se mostró */ }
+  });
+
+  // ---------- Detalle del día (todas las actividades de una fecha) ----------
+  const DAYS_LONG = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const dayModal = document.createElement('div');
+  dayModal.className = 'modal'; dayModal.id = 'dayModal'; dayModal.hidden = true;
+  dayModal.innerHTML = `
+    <div class=\"modal__box day-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dayTitle\">
+      <div class=\"day-box__head\">
+        <div><h3 id=\"dayTitle\"></h3><p id=\"daySub\"></p></div>
+        <button type=\"button\" class=\"icon-btn\" id=\"dayClose\" aria-label=\"Cerrar\">✕</button>
+      </div>
+      <div class=\"day-hols\" id=\"dayHols\"></div>
+      <ul class=\"day-list\" id=\"dayList\"></ul>
+      <div class=\"modal__actions\">
+        <button type=\"button\" class=\"btn btn--primary btn--sm\" id=\"dayAdd\">+ Agendar en este día</button>
+      </div>
+    </div>`;
+  root.appendChild(dayModal);
+  let dayOpen = null;   // fecha (YYYY-MM-DD) que se está viendo
+
+  function renderDay() {
+    if (!dayOpen) return;
+    const [y, m, d] = dayOpen.split('-').map(Number);
+    const list = visible().filter(e => e.date === dayOpen)
+      .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+    const hidden = events.filter(e => e.date === dayOpen).length - list.length;
+
+    $('dayTitle').textContent = `${DAYS_LONG[new Date(y, m - 1, d).getDay()]} ${d} de ${MONTHS[m - 1].toLowerCase()}`;
+    $('daySub').textContent = (list.length === 1 ? '1 actividad' : `${list.length} actividades`)
+      + (hidden > 0 ? ` · ${hidden} oculta${hidden === 1 ? '' : 's'} por los filtros` : '');
+    $('dayHols').innerHTML = holidaysOn(dayOpen)
+      .map(h => `<span class=\"hol-chip${h.kind === 'fest' ? ' hol-chip--fest' : ''}\">${esc(h.name)}</span>`).join('');
+    $('dayList').innerHTML = list.length
+      ? list.map(e => {
+          const c = calById(e.calendar_id);
+          return `<li data-id=\"${e.id}\" style=\"--bar:${c ? c.color : '#7C8594'}\">
+            <span class=\"day-list__time\">${e.start} – ${e.end}</span>
+            <div><strong>${esc(e.title)}</strong>${c ? `<small>${esc(c.name)}</small>` : ''}</div>
+            <button type=\"button\" class=\"day-list__del\" data-del title=\"Eliminar\" aria-label=\"Eliminar bloque\">✕</button>
+          </li>`;
+        }).join('')
+      : '<li class=\"day-list__empty\">No hay actividades este día.</li>';
+  }
+
+  function openDay(date) {
+    dayOpen = date;
+    renderDay();
+    dayModal.hidden = false;
+    $('dayClose').focus();
+  }
+  function closeDay() { dayModal.hidden = true; dayOpen = null; }
+
+  $('dayClose').onclick = closeDay;
+  dayModal.addEventListener('click', (e) => { if (e.target === dayModal) closeDay(); });
+  $('dayAdd').onclick = () => { const d = dayOpen; closeDay(); openModal(d); };
+  $('dayList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del]'); if (!btn) return;
+    const li = btn.closest('li[data-id]');
+    const item = li && events.find(x => String(x.id) === li.dataset.id);
+    if (!item || !confirm(`¿Eliminar \"${item.title}\"?`)) return;
+    tracked(() => api('DELETE', `/api/events/${item.id}`)).then(() => {
+      events = events.filter(x => x.id !== item.id);
+      renderDay(); render();
+    }).catch(() => {});
   });
 
   // ---------- Tareas (panel rápido + vista completa) ----------
@@ -575,5 +587,4 @@
   renderNoteList();
   render();
   showView(location.hash.slice(1));
-  setInterval(placeNowLine, 60000);
 })();

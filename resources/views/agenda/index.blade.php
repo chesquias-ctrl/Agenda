@@ -5,10 +5,10 @@
 
 @section('content')
 <div class="app" id="agenda"
-     data-events='@json($events)'
-     data-calendars='@json($calendars)'
-     data-tasks='@json($tasks)'
-     data-notes='@json($notes)'>
+    data-events='@json($events)'
+    data-calendars='@json($calendars)'
+    data-tasks='@json($tasks)'
+    data-notes='@json($notes)'>
 
     {{-- Barra lateral --}}
     <aside class="sidebar">
@@ -22,20 +22,32 @@
         </div>
 
         <label class="search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+            </svg>
             <input type="text" placeholder="Buscar" id="searchInput">
             <kbd>⌘ K</kbd>
         </label>
 
         <nav class="nav">
             <a href="#agenda" class="nav__item is-active" data-view="agenda">
-                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M3 10h18M8 3v4M16 3v4" />
+                </svg>Agenda
             </a>
             <a href="#tareas" class="nav__item" data-view="tareas">
-                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>Tareas<span class="nav__count" id="navTaskCount">4</span>
+                <svg viewBox="0 0 24 24">
+                    <rect x="4" y="4" width="16" height="16" rx="3" />
+                    <path d="m8 12 3 3 5-6" />
+                </svg>Tareas<span class="nav__count" id="navTaskCount">4</span>
             </a>
             <a href="#notas" class="nav__item" data-view="notas">
-                <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Notas
+                <svg viewBox="0 0 24 24">
+                    <path d="M6 3h9l4 4v14H6z" />
+                    <path d="M9 12h7M9 16h5" />
+                </svg>Notas
             </a>
         </nav>
 
@@ -45,11 +57,15 @@
         <div class="protect">
             <p class="eyebrow">Protege tu enfoque</p>
             <strong>Tu mejor trabajo necesita espacio.</strong>
-            <small id="protectHours">0 h reservadas esta semana</small>
+            <small id="protectHours">0 h reservadas este mes</small>
         </div>
 
         <button type="button" class="btn btn--outline btn--block logout" id="logoutBtn">
-            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            <svg viewBox="0 0 24 24">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="m16 17 5-5-5-5" />
+                <path d="M21 12H9" />
+            </svg>
             Cerrar sesión
         </button>
     </aside>
@@ -59,7 +75,7 @@
         <header class="main__head">
             <div>
                 <p class="crumb">Mi espacio / Agenda</p>
-                <h1>Tu semana, con intención.</h1>
+                <h1>Tu mes, con intención.</h1>
             </div>
             <span class="pill" id="focusPill">◉ 0 h de foco</span>
         </header>
@@ -70,10 +86,6 @@
                 <button class="icon-btn" id="prevBtn" aria-label="Anterior">‹</button>
                 <button class="icon-btn" id="nextBtn" aria-label="Siguiente">›</button>
                 <button class="chip" id="todayBtn">Hoy</button>
-                <div class="seg" id="viewSeg">
-                    <button class="is-active" data-view="week">Semana</button>
-                    <button data-view="month">Mes</button>
-                </div>
             </div>
             <button class="btn btn--primary btn--sm" id="addEventBtn">+ Agendar</button>
         </div>
@@ -148,7 +160,9 @@
         </header>
 
         <section class="card">
-            <div class="card__head"><h4>Tareas rápidas</h4><span class="badge" id="taskBadge">0</span></div>
+            <div class="card__head">
+                <h4>Tareas rápidas</h4><span class="badge" id="taskBadge">0</span>
+            </div>
             <p class="sync">✓ Google Tasks · Sincronizado</p>
             <ul class="tasks" id="taskList"></ul>
             <form class="task-add" id="taskForm">
@@ -157,7 +171,9 @@
         </section>
 
         <section class="card">
-            <div class="card__head"><h4>Notas del día</h4></div>
+            <div class="card__head">
+                <h4>Notas del día</h4>
+            </div>
             <textarea id="notes" class="notes" spellcheck="false" placeholder="Escribe aquí...">{{ $defaultNote }}</textarea>
             <small class="notes__meta" id="notesMeta">Markdown · Guardado</small>
         </section>
@@ -214,5 +230,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/agenda.js') }}"></script>
+<script src="{{ asset('js/agenda.js') }}"></script>
 @endpush

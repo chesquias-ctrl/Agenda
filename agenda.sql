@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 05-12-2026 a las 01:42:20
+-- Tiempo de generación: 05-12-2026 a las 21:28:30
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -70,10 +70,8 @@ INSERT INTO `calendars` (`id`, `user_id`, `name`, `color`, `is_focus`, `created_
 (2, 1, 'Trabajo Profundo', '#DEDEE6', 1, '2026-12-05 04:32:42', '2026-12-05 04:32:42'),
 (3, 1, 'Compromisos', '#7C8594', 0, '2026-12-05 04:32:42', '2026-12-05 04:32:42'),
 (4, 1, 'Administración', '#C3C3C3', 0, '2026-12-05 04:32:42', '2026-12-05 04:32:42'),
-(6, 1, 'GIM', '#6EA8FE', 0, '2026-12-05 04:56:46', '2026-12-05 04:56:46'),
-(8, 1, 'AEA', '#FBBF24', 1, '2026-12-05 05:29:10', '2026-12-05 05:29:10'),
-(9, 1, 'WAAA', '#FBBF24', 0, '2026-12-05 05:29:18', '2026-12-05 05:29:18'),
-(10, 1, 'XD', '#86EFAC', 0, '2026-12-05 05:29:25', '2026-12-05 05:29:25');
+(15, 1, 'Estudiar', '#FBBF24', 1, '2026-12-06 01:05:32', '2026-12-06 01:05:32'),
+(16, 1, 'Exámen', '#5EEAD4', 0, '2026-12-06 01:06:54', '2026-12-06 01:06:54');
 
 -- --------------------------------------------------------
 
@@ -117,7 +115,10 @@ INSERT INTO `calendar_events` (`id`, `user_id`, `title`, `date`, `start`, `end`,
 (18, 1, 'Cierre semanal', '2026-12-04', '14:00', '15:30', '2026-12-03 03:41:15', '2026-12-03 03:41:15', 3),
 (19, 1, 'Leer y desconectar', '2026-12-05', '09:00', '10:30', '2026-12-03 03:41:15', '2026-12-03 03:41:15', 1),
 (20, 1, 'Preparar la semana', '2026-12-06', '17:00', '18:30', '2026-12-03 03:41:15', '2026-12-03 03:41:15', 4),
-(25, 1, 'Tarea Agenda', '2026-12-23', '14:00', '23:01', '2026-12-03 05:01:20', '2026-12-03 05:01:20', 3);
+(25, 1, 'Tarea Agenda', '2026-12-23', '14:00', '23:01', '2026-12-03 05:01:20', '2026-12-03 05:01:20', 3),
+(31, 1, 'estudiar para exámen', '2026-12-05', '14:00', '18:00', '2026-12-06 01:05:34', '2026-12-06 01:05:34', 15),
+(32, 1, 'estudiar para exámen', '2026-12-06', '14:00', '18:00', '2026-12-06 01:06:15', '2026-12-06 01:06:15', 15),
+(33, 1, 'exámen', '2026-12-07', '08:00', '10:15', '2026-12-06 01:06:57', '2026-12-06 01:06:57', 16);
 
 -- --------------------------------------------------------
 
@@ -251,8 +252,7 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('DtsFvwTPNJmRUrRXxnrNRtV9MOyJxXiavuj8mYMn', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiMThqT3MyWXJ5elF3VUZERlNleU02MHhQbmQ3QTJaeDlGa2liZmJlVCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjg6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hZ2VuZGEiO3M6NToicm91dGUiO3M6NjoiYWdlbmRhIjt9czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTtzOjE3OiJwYXNzd29yZF9oYXNoX3dlYiI7czo2NDoiZjhmMzMyZDcyZmMyOWQ0NTNlZDhiNDg4NTZkMDZkMGI1OTBiMDg3NGMzMzI0ZTdkZmQ2MTdkMGE1NzY1NmMzYSI7fQ==', 1796430565),
-('LcOwDUcpaB9x0YyiI6uMx4xlhHRPyewrR4hdxIVY', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoicG5zeTRYMTlocmk2ZE54R3JFNjJEdHhMb2xBNlJ2UU5rQVZuR2hwaiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjg6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hZ2VuZGEiO3M6NToicm91dGUiO3M6NjoiYWdlbmRhIjt9czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTtzOjE3OiJwYXNzd29yZF9oYXNoX3dlYiI7czo2NDoiZjhmMzMyZDcyZmMyOWQ0NTNlZDhiNDg4NTZkMDZkMGI1OTBiMDg3NGMzMzI0ZTdkZmQ2MTdkMGE1NzY1NmMzYSI7fQ==', 1796256295);
+('37I1ABsPthoJ7VTeaxERHOaI4Vr9UDasdi4PO7WH', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiQXZRZUMzZjRFams5MmllYU94MG01WjVkRnNIalN3dW1UZ0lHTHd0SiI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjg6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hZ2VuZGEiO3M6NToicm91dGUiO3M6NjoiYWdlbmRhIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTtzOjE3OiJwYXNzd29yZF9oYXNoX3dlYiI7czo2NDoiZjhmMzMyZDcyZmMyOWQ0NTNlZDhiNDg4NTZkMDZkMGI1OTBiMDg3NGMzMzI0ZTdkZmQ2MTdkMGE1NzY1NmMzYSI7fQ==', 1796502397);
 
 -- --------------------------------------------------------
 
@@ -278,8 +278,8 @@ INSERT INTO `tasks` (`id`, `user_id`, `title`, `meta`, `done`, `created_at`, `up
 (1, 1, 'Enviar propuesta a Clara', 'Hoy · Trabajo', 0, '2026-12-03 03:41:15', '2026-12-05 02:49:12'),
 (2, 1, 'Preparar revisión de diseño', 'Hoy · Producto', 0, '2026-12-03 03:41:15', '2026-12-05 02:49:11'),
 (3, 1, 'Revisar presupuesto Q4', 'Hoy · Administración', 0, '2026-12-03 03:41:15', '2026-12-05 02:49:11'),
-(4, 1, 'Reservar bloque de lectura', 'Hoy · Personal', 0, '2026-12-03 03:41:15', '2026-12-05 02:49:10'),
-(5, 1, 'Revisar agenda del día', 'Completada', 0, '2026-12-03 03:41:15', '2026-12-05 02:49:09');
+(4, 1, 'Reservar bloque de lectura', 'Hoy · Personal', 1, '2026-12-03 03:41:15', '2026-12-06 01:24:20'),
+(5, 1, 'Revisar agenda del día', 'Completada', 1, '2026-12-03 03:41:15', '2026-12-06 01:24:19');
 
 -- --------------------------------------------------------
 
@@ -407,13 +407,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT de la tabla `calendars`
 --
 ALTER TABLE `calendars`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT de la tabla `calendar_events`
 --
 ALTER TABLE `calendar_events`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT de la tabla `daily_notes`
